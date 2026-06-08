@@ -160,19 +160,20 @@ float4 PS(VS_OUT inData) : SV_Target
     shadowUV.y = -lightClipPos.y / lightClipPos.w * 0.5 + 0.5;
 
     if (shadowUV.x >= 0.0 && shadowUV.x <= 1.0 &&
-    shadowUV.y >= 0.0 && shadowUV.y <= 1.0)
+        shadowUV.y >= 0.0 && shadowUV.y <= 1.0)
     {
         float currentDepth = lightClipPos.z / lightClipPos.w; // 現在のピクセルの深度
-        float bias = 0.005f; // 深度バイアス（シャドウマップの精度を改善するため）
+        
+        float bias = 0.0005f; // 深度バイアス（シャドウマップの精度を改善するため）
         float shadowDepth = g_shadowMap.Sample(g_shadowSampler, shadowUV).r;
-     // シャドウマップから深度をサンプリング
+        // シャドウマップから深度をサンプリング
         if ((currentDepth - bias) > shadowDepth)
             shadow = 0.0f;
         else 
             shadow = 1.0f;
     }
-    
-    color *= (0.3 + 0.7 * shadow);
+
+    color *= (0.3 + 0.7 * shadow); // 影の影響を加える（影がある場合は暗くする）
     
     
     
